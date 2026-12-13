@@ -889,6 +889,7 @@
   <script>
     const DB_KEY = "spphc_users_db_v46";
     const THEME_KEY = "spphc_theme_v1";
+    const SESSION_KEY = "spphc_active_session_v1";
     let currentUser = null;
     let activePage = "login";
     let currentTheme = getInitialTheme();
@@ -995,12 +996,39 @@
       localStorage.setItem(DB_KEY, JSON.stringify(db));
     }
 
+    function saveActiveSession(snilsDigits) {
+      if (snilsDigits) {
+        localStorage.setItem(SESSION_KEY, snilsDigits);
+      } else {
+        localStorage.removeItem(SESSION_KEY);
+      }
+    }
+
+    function restoreSessionUser() {
+      const savedSnilsDigits = normalizeSnils(localStorage.getItem(SESSION_KEY) || "");
+      if (savedSnilsDigits.length !== 11) {
+        saveActiveSession("");
+        return null;
+      }
+      const db = loadDb();
+      const user = db[savedSnilsDigits];
+      if (!user) {
+        saveActiveSession("");
+        return null;
+      }
+      const normalizedUser = ensureUserDefaults(user);
+      normalizedUser.snils_digits = normalizedUser.snils_digits || savedSnilsDigits;
+      normalizedUser.snils = normalizedUser.snils || formatSnils(savedSnilsDigits);
+      return normalizedUser;
+    }
+
     function persistCurrentUser() {
       if (!currentUser) return;
       ensureUserDefaults(currentUser);
       const db = loadDb();
       db[currentUser.snils_digits] = currentUser;
       saveDb(db);
+      saveActiveSession(currentUser.snils_digits);
     }
 
     function formatDurationMinutes(totalMin) {
@@ -1202,6 +1230,7 @@
       db[snilsDigits] = userRecord;
       saveDb(db);
       currentUser = userRecord;
+      saveActiveSession(userRecord.snils_digits);
 
       ["regName","regSurname","regSnils","regPhone","regCountry","regCity","regAddress","regDiseases","regPass","regPassConfirm"]
         .forEach(id => document.getElementById(id).value = "");
@@ -1233,12 +1262,14 @@
       }
 
       currentUser = ensureUserDefaults(user);
+      saveActiveSession(currentUser.snils_digits);
       document.getElementById("loginPass").value = "";
       switchPage("home");
     }
 
     function logoutUser() {
       currentUser = null;
+      saveActiveSession("");
       switchPage("login");
     }
 
@@ -2191,8 +2222,9 @@
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
 
+    currentUser = restoreSessionUser();
     applyTheme(currentTheme, false);
-    switchPage("login");
+    switchPage(currentUser ? "home" : "login");
   </script>
 </body>
 </html>
