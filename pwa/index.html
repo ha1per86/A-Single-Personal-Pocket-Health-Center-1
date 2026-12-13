@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="light dark" />
+  <meta id="metaThemeColor" name="theme-color" content="#FFFFFF" />
+  <title>SPPHC — Мобильный центр здоровья</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root,
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #FFFFFF;
+      --surface: #F8FAFC;
+      --card: #F6F7F9;
+      --card-hover: #EEF1F5;
+      --entry-bg: #FFFFFF;
+      --entry-edit-bg: #F8FAFC;
+      --input-bg: #FFFFFF;
+      --input-disabled: #EEF1F5;
+      --border: #E5E7EB;
+      --border-focus: #0F9D76;
+      --accent: #0F9D76;
+      --accent-hover: #0B8261;
+      --accent-soft: #E6F6F1;
+      --accent-soft-hover: #D1EFE5;
+      --text: #111827;
+      --text-muted: #6B7280;
+      --secondary-btn-bg: #FFFFFF;
+      --secondary-btn-text: #111827;
+      --danger-btn-bg: #FFFFFF;
+      --danger-btn-hover: #FEE2E2;
+      --danger-btn-text: #DC2626;
+      --allergy-bg: #FEF2F2;
+      --allergy-text: #991B1B;
+      --chart-bg: #FFFFFF;
+      --toast-bg: #111827;
+      --toast-text: #FFFFFF;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0B1120;
+      --surface: #111827;
+      --card: #151F32;
+      --card-hover: #1E2B45;
+      --entry-bg: #0F172A;
+      --entry-edit-bg: #131E33;
+      --input-bg: #0F172A;
+      --input-disabled: #1E293B;
+      --border: #263349;
+      --border-focus: #10B981;
+      --accent: #10B981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-soft-hover: rgba(16, 185, 129, 0.25);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --secondary-btn-bg: #1E293B;
+      --secondary-btn-text: #E2E8F0;
+      --danger-btn-bg: #1E293B;
+      --danger-btn-hover: rgba(239, 68, 68, 0.22);
+      --danger-btn-text: #FCA5A5;
+      --allergy-bg: rgba(153, 27, 27, 0.28);
+      --allergy-text: #FECACA;
+      --chart-bg: #0F172A;
+      --toast-bg: #E2E8F0;
+      --toast-text: #0F172A;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 28px;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    /* Topbar */
+    .topbar {
+      height: 60px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .btn-back,
+    .btn-theme {
+      width: 34px;
+      height: 34px;
+      border-radius: 17px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-back:hover,
+    .btn-theme:hover {
+      background: var(--card-hover);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 14px;
+      background: var(--card);
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 165px;
+    }
+    .status-badge.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .status-badge.active:hover {
+      background: var(--accent-soft-hover);
+    }
+
+    /* Container & Typography */
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+    .kicker {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 14px 0 2px;
+    }
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 12px;
+      line-height: 1.25;
+    }
+    .home-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 16px 0 12px;
+      line-height: 1.25;
+    }
+
+    /* Allergy banner */
+    .allergy-banner {
+      background: var(--allergy-bg);
+      color: var(--allergy-text);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    /* Cards & Feature Cards */
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--card);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .feature-card:hover {
+      background: var(--card-hover);
+      border-color: var(--border);
+    }
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .feature-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+    .feature-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+      line-height: 1.35;
+    }
+
+    /* Fields & Controls */
+    .field { margin-bottom: 8px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border: 2px solid var(--border-focus);
+    }
+    input[readonly] {
+      background: var(--input-disabled);
+      color: var(--text-muted);
+    }
+    textarea {
+      height: auto;
+      min-height: 68px;
+      padding: 8px 12px;
+      resize: vertical;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 8px 0 4px;
+      cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      height: 38px;
+      border-radius: 19px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      width: 100%;
+      height: 36px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--secondary-btn-bg);
+      color: var(--secondary-btn-text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .btn-secondary:hover { background: var(--card-hover); }
+    .btn-outline-accent {
+      width: 100%;
+      height: 38px;
+      border-radius: 19px;
+      border: 1px solid var(--border);
+      background: var(--secondary-btn-bg);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-outline-accent:hover { background: var(--card-hover); }
+    .btn-danger-soft {
+      width: 100%;
+      height: 36px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--danger-btn-bg);
+      color: var(--danger-btn-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .btn-danger-soft:hover { background: var(--danger-btn-hover); }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 0;
+    }
+
+    /* Section Summary & Separate Entry Cards */
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .section-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+    .summary-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .entries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .entry-card {
+      background: var(--entry-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .entry-card.editing {
+      background: var(--entry-edit-bg);
+      border-color: var(--border-focus);
+    }
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .entry-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .entry-main {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .entry-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .entry-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .btn-edit-pencil {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-edit-pencil:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--border-focus);
+    }
+    .btn-delete-mini {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--danger-btn-text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-delete-mini:hover {
+      background: var(--danger-btn-hover);
+    }
+    .edit-form {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .edit-btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .edit-btn-row .btn-primary,
+    .edit-btn-row .btn-secondary {
+      margin-bottom: 0;
+      flex: 1;
+    }
+
+    .history-box {
+      background: var(--input-bg);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text);
+      white-space: pre-wrap;
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+    }
+    .empty-state {
+      background: var(--entry-bg);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Glucose header & chart */
+    .avg-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .avg-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 10px;
+    }
+    canvas.chart {
+      width: 100%;
+      height: 180px;
+      background: var(--chart-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    /* Notifications row in profile */
+    .notif-row {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .notif-row:hover { background: var(--accent-soft); }
+    .notif-meta { color: var(--accent); font-size: 12px; font-weight: 700; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 60;
+      max-width: 90%;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btnBack" class="btn-back hidden" onclick="switchPage('home')" title="На главную">←</button>
+      <div class="brand" onclick="onBrandClick()">
+        <span class="brand-badge">+</span>
+        <span class="brand-title">SPPHC</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button id="btnThemeToggle" class="btn-theme" onclick="toggleTheme()" title="Переключить тему" aria-label="Переключить тему">☾</button>
+      <div id="statusBadge" class="status-badge" onclick="onStatusBadgeClick()">Гость</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ЛОГИН -->
+    <section id="page-login">
+      <div class="kicker">SPPHC • ВХОД</div>
+      <h1 class="page-title">Вход в аккаунт</h1>
+      <div class="card">
+        <div class="field">
+          <label>ФИО *</label>
+          <input type="text" id="loginFio" placeholder="Иван Иванов" />
+        </div>
+        <div class="field">
+          <label>СНИЛС *</label>
+          <input type="text" id="loginSnils" placeholder="123-456-789 01" oninput="formatSnilsInput(this)" />
+        </div>
+        <div class="field">
+          <label>Пароль *</label>
+          <input type="password" id="loginPass" placeholder="Введите пароль" />
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="showLoginPass" onchange="togglePassword('loginPass', this.checked)" />
+          Показать пароль
+        </label>
+        <div style="margin-top: 14px;">
+          <button class="btn-primary" onclick="handleLogin()">Войти</button>
+          <div class="divider"></div>
+          <button class="btn-outline-accent" onclick="switchPage('register')">Регистрация нового аккаунта</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- РЕГИСТРАЦИЯ -->
+    <section id="page-register" class="hidden">
+      <div class="kicker">РЕГИСТРАЦИЯ</div>
+      <h1 class="page-title">Создание аккаунта</h1>
+      <div class="card">
+        <div class="field"><label>Имя *</label><input type="text" id="regName" placeholder="Например: Иван" /></div>
+        <div class="field"><label>Фамилия *</label><input type="text" id="regSurname" placeholder="Например: Иванов" /></div>
+        <div class="field"><label>СНИЛС *</label><input type="text" id="regSnils" placeholder="123-456-789 01" oninput="formatSnilsInput(this)" /></div>
+        <div class="field"><label>Номер телефона *</label><input type="text" id="regPhone" placeholder="+7 (999) 123-45-67" /></div>
+        <div class="field"><label>Страна *</label><input type="text" id="regCountry" placeholder="Россия" /></div>
+        <div class="field"><label>Город проживания *</label><input type="text" id="regCity" placeholder="Самара" /></div>
+        <div class="field"><label>Прописка *</label><input type="text" id="regAddress" placeholder="ул. Примерная, д. 10, кв. 5" /></div>
+        <div class="field"><label>Заболевания *</label><input type="text" id="regDiseases" placeholder="Нет / укажите при наличии" /></div>
+        <div class="field"><label>Пароль (от 4 символов) *</label><input type="password" id="regPass" placeholder="Введите пароль" /></div>
+        <div class="field"><label>Повторите пароль *</label><input type="password" id="regPassConfirm" placeholder="Повторите пароль" /></div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="showRegPass" onchange="toggleRegPasswords(this.checked)" />
+          Показать пароль
+        </label>
+        <div style="margin-top: 12px;">
+          <button class="btn-primary" onclick="handleRegister()">Зарегистрироваться</button>
+          <button class="btn-secondary" onclick="switchPage('login')">Уже есть аккаунт — войти</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ГЛАВНАЯ -->
+    <section id="page-home" class="hidden">
+      <h1 class="home-title">Карманный центр здоровья</h1>
+      <div id="allergyBanner" class="allergy-banner hidden"></div>
+
+      <div class="feature-card" onclick="switchPage('food_diary')">
+        <div class="feature-icon" style="background:#EEF2FF;color:#3B389C;">🍽</div>
+        <div>
+          <p class="feature-title">Дневник питания</p>
+          <p class="feature-sub">Ежедневный контроль рациона и калорий.</p>
+        </div>
+      </div>
+
+      <div class="feature-card" onclick="switchPage('glucose')">
+        <div class="feature-icon" style="background:#FFF7ED;color:#E85D1A;">💧</div>
+        <div>
+          <p class="feature-title">Трекер глюкозы</p>
+          <p class="feature-sub">Мониторинг уровня сахара и график.</p>
+        </div>
+      </div>
+
+      <div class="feature-card" onclick="switchPage('medcard')">
+        <div class="feature-icon" style="background:#ECFDF5;color:#118A5C;">📋</div>
+        <div>
+          <p class="feature-title">Электронная медкарта</p>
+          <p class="feature-sub">Болезни пациента и результаты обследований.</p>
+        </div>
+      </div>
+
+      <div class="feature-card" onclick="switchPage('steps')">
+        <div class="feature-icon" style="background:#E6F6F1;color:#0F9D76;">👣</div>
+        <div>
+          <p class="feature-title">Счётчик шагов</p>
+          <p class="feature-sub">Ручной ввод шагов и контроль активности.</p>
+        </div>
+      </div>
+
+      <div class="feature-card" onclick="switchPage('sleep')">
+        <div class="feature-icon" style="background:#EEF2FF;color:#4F46E5;">🌙</div>
+        <div>
+          <p class="feature-title">Время сна</p>
+          <p class="feature-sub">Учёт времени отхода ко сну и пробуждения.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ДНЕВНИК ПИТАНИЯ -->
+    <section id="page-food_diary" class="hidden">
+      <div class="kicker">ДНЕВНИК ПИТАНИЯ</div>
+      <h1 class="page-title">Заполнение дневника питания</h1>
+      <div class="card">
+        <div class="field">
+          <label>Приём пищи *</label>
+          <select id="mealType">
+            <option value="Завтрак">Завтрак</option>
+            <option value="Обед">Обед</option>
+            <option value="Ужин">Ужин</option>
+            <option value="Перекус">Перекус</option>
+          </select>
+        </div>
+        <div class="field"><label>Блюдо / продукты *</label><input type="text" id="foodDish" placeholder="Например: Овсянка на воде с ягодами" /></div>
+        <div class="field"><label>Калории (ккал) *</label><input type="number" id="foodKcal" placeholder="Например: 320" /></div>
+        <div class="field"><label>Комментарий</label><input type="text" id="foodNote" placeholder="Необязательно: порция, самочувствие" /></div>
+        <div style="margin-top: 10px;">
+          <button class="btn-primary" onclick="saveFoodEntry()">Сохранить запись</button>
+          <button class="btn-secondary" onclick="switchPage('home')">На главную</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header-row">
+          <span class="section-label">Записи питания</span>
+          <span id="foodTotalBadge" class="summary-pill">0 ккал</span>
+        </div>
+        <div id="foodHistory" class="entries-list"></div>
+      </div>
+    </section>
+
+    <!-- ТРЕКЕР ГЛЮКОЗЫ -->
+    <section id="page-glucose" class="hidden">
+      <div class="kicker">ТРЕКЕР ГЛЮКОЗЫ</div>
+      <h1 class="page-title">Уровень глюкозы в крови</h1>
+      <div class="card">
+        <div class="field"><label>Уровень глюкозы (ммоль/л) *</label><input type="text" id="glucoseVal" placeholder="Например: 05.40 или 6.25" /></div>
+        <div class="field"><label>Дата и время замера *</label><input type="text" id="glucoseDt" placeholder="ДД.ММ.ГГГГ ЧЧ:ММ" /></div>
+        <div class="field">
+          <label>Время замера относительно еды</label>
+          <select id="glucoseCtx">
+            <option value="Натощак">Натощак</option>
+            <option value="До еды">До еды</option>
+            <option value="После еды (2 ч)">После еды (2 ч)</option>
+            <option value="Перед сном">Перед сном</option>
+            <option value="Другое">Другое</option>
+          </select>
+        </div>
+        <div class="field"><label>Комментарий</label><input type="text" id="glucoseNote" placeholder="Необязательно: самочувствие" /></div>
+        <div style="margin-top: 10px;">
+          <button class="btn-primary" onclick="saveGlucoseEntry()">Сохранить замер</button>
+          <button class="btn-secondary" onclick="switchPage('home')">На главную</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="avg-row">
+          <span class="section-label">Средний уровень:</span>
+          <span id="glucoseAvg" class="avg-pill">--</span>
+        </div>
+        <canvas id="glucoseCanvas" class="chart" width="360" height="180"></canvas>
+        <div class="section-label" style="margin-bottom: 10px;">Записи измерений</div>
+        <div id="glucoseHistory" class="entries-list"></div>
+      </div>
+    </section>
+
+    <!-- ЭЛЕКТРОННАЯ МЕДКАРТА -->
+    <section id="page-medcard" class="hidden">
+      <div class="kicker">ЭЛЕКТРОННАЯ МЕДКАРТА</div>
+      <h1 class="page-title">Болезни и обследования</h1>
+      <div class="card">
+        <div class="field"><label>Болезни пациента *</label><input type="text" id="medDiseases" placeholder="Например: Гипертония" /></div>
+        <div class="field"><label>Обследование / анализ *</label><input type="text" id="medExamTitle" placeholder="Например: HbA1c" /></div>
+        <div class="field"><label>Результат обследования *</label><input type="text" id="medExamResult" placeholder="Например: 5.8% (норма)" /></div>
+        <div class="field"><label>Комментарий врача</label><input type="text" id="medExamNote" placeholder="Необязательно" /></div>
+        <div style="margin-top: 10px;">
+          <button class="btn-primary" onclick="saveMedcardEntry()">Сохранить запись</button>
+          <button class="btn-secondary" onclick="downloadProfileTxt()">Выписка (.txt)</button>
+          <button class="btn-secondary" onclick="switchPage('home')">На главную</button>
+        </div>
+      </div>
+      <div class="card">
+        <div id="medcardSummaryBox" class="history-box" style="margin-bottom: 12px;"></div>
+        <div class="section-label" style="margin-bottom: 10px;">Записи обследований</div>
+        <div id="medcardHistory" class="entries-list"></div>
+      </div>
+    </section>
+
+    <!-- СЧЁТЧИК ШАГОВ -->
+    <section id="page-steps" class="hidden">
+      <div class="kicker">СЧЁТЧИК ШАГОВ</div>
+      <h1 class="page-title">Учёт шагов (ручной ввод)</h1>
+      <div class="card">
+        <div class="field"><label>Количество шагов *</label><input type="number" id="stepsCount" placeholder="Например: 7500" /></div>
+        <div class="field"><label>Дата и время *</label><input type="text" id="stepsDt" placeholder="ДД.ММ.ГГГГ ЧЧ:ММ" /></div>
+        <div class="field"><label>Комментарий</label><input type="text" id="stepsNote" placeholder="Необязательно: прогулка, тренировка" /></div>
+        <div style="margin-top: 10px;">
+          <button class="btn-primary" onclick="saveStepsEntry()">Сохранить шаги</button>
+          <button class="btn-secondary" onclick="switchPage('home')">На главную</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header-row">
+          <span class="section-label">Записи шагов</span>
+          <span id="stepsTotalBadge" class="summary-pill">0 шагов</span>
+        </div>
+        <div id="stepsHistory" class="entries-list"></div>
+      </div>
+    </section>
+
+    <!-- ВРЕМЯ СНА -->
+    <section id="page-sleep" class="hidden">
+      <div class="kicker">ВРЕМЯ СНА</div>
+      <h1 class="page-title">Отслеживание времени сна</h1>
+      <div class="card">
+        <div class="field"><label>Когда уснул (дата и время) *</label><input type="text" id="sleepStart" placeholder="ДД.ММ.ГГГГ ЧЧ:ММ" /></div>
+        <div class="field"><label>Когда встал (дата и время) *</label><input type="text" id="sleepEnd" placeholder="ДД.ММ.ГГГГ ЧЧ:ММ" /></div>
+        <div class="field"><label>Комментарий</label><input type="text" id="sleepNote" placeholder="Необязательно: качество сна" /></div>
+        <div style="margin-top: 10px;">
+          <button class="btn-primary" onclick="saveSleepEntry()">Сохранить сон</button>
+          <button class="btn-secondary" onclick="switchPage('home')">На главную</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header-row">
+          <span class="section-label">Записи сна</span>
+          <span id="sleepAvgBadge" class="summary-pill">--</span>
+        </div>
+        <div id="sleepHistory" class="entries-list"></div>
+      </div>
+    </section>
+
+    <!-- ЛИЧНЫЙ ПРОФИЛЬ -->
+    <section id="page-user_profile" class="hidden">
+      <div class="kicker">ЛИЧНЫЙ ПРОФИЛЬ</div>
+      <h1 class="page-title">Данные профиля</h1>
+      <div class="card">
+        <div class="field"><label>Имя (не изменяется)</label><input type="text" id="profName" readonly /></div>
+        <div class="field"><label>Фамилия (не изменяется)</label><input type="text" id="profSurname" readonly /></div>
+        <div class="field"><label>Телефон *</label><input type="text" id="profPhone" /></div>
+        <div class="field"><label>Страна *</label><input type="text" id="profCountry" /></div>
+        <div class="field"><label>Город проживания *</label><input type="text" id="profCity" /></div>
+        <div class="field"><label>Прописка *</label><input type="text" id="profAddress" /></div>
+        <div class="field"><label>Аллергия</label><input type="text" id="profAllergy" placeholder="Нет / укажите аллергены" /></div>
+
+        <div class="notif-row" onclick="switchPage('reminders')">
+          <span>🔔 Умные уведомления</span>
+          <span id="notifMeta" class="notif-meta">0 нап. ›</span>
+        </div>
+
+        <button class="btn-primary" onclick="saveUserProfile()">Сохранить профиль</button>
+        <button class="btn-secondary" onclick="downloadProfileTxt()">Выписка (.txt)</button>
+        <button class="btn-secondary" onclick="exportJsonBackup()">Резервная копия (.json)</button>
+        <button class="btn-secondary" onclick="document.getElementById('importJsonInput').click()">Восстановить из .json</button>
+        <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importJsonBackup(event)" />
+        <button class="btn-secondary" onclick="switchPage('home')">На главную</button>
+        <button class="btn-danger-soft" onclick="logoutUser()">Выйти из аккаунта</button>
+      </div>
+      <div class="card">
+        <div class="section-label" style="margin-bottom: 6px;">Карточка пользователя</div>
+        <div id="userProfileCardBox" class="history-box"></div>
+      </div>
+    </section>
+
+    <!-- УМНЫЕ УВЕДОМЛЕНИЯ -->
+    <section id="page-reminders" class="hidden">
+      <div class="kicker">УМНЫЕ УВЕДОМЛЕНИЯ</div>
+      <h1 class="page-title">Напоминания пациента</h1>
+      <div class="card">
+        <div class="field"><label>Напоминание *</label><input type="text" id="remTitle" placeholder="Например: Принять таблетку" /></div>
+        <div class="field"><label>Время *</label><input type="text" id="remTime" placeholder="Например: 08:30 или 20:00" /></div>
+        <div class="field">
+          <label>Когда повторять напоминание *</label>
+          <select id="remRepeat">
+            <option value="Ежедневно">Ежедневно</option>
+            <option value="По будням">По будням</option>
+            <option value="По выходным">По выходным</option>
+            <option value="Один раз">Один раз</option>
+          </select>
+        </div>
+        <div class="field"><label>Комментарий</label><input type="text" id="remNote" placeholder="Необязательно: дозировка" /></div>
+        <div style="margin-top: 10px;">
+          <button class="btn-primary" onclick="addReminderEntry()">Добавить напоминание</button>
+          <button class="btn-danger-soft" onclick="clearReminders()">Очистить список</button>
+          <button class="btn-secondary" onclick="switchPage('user_profile')">В профиль</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-label" style="margin-bottom: 10px;">Сохраненные напоминания</div>
+        <div id="remindersHistory" class="entries-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const DB_KEY = "spphc_users_db_v46";
+    const THEME_KEY = "spphc_theme_v1";
+    let currentUser = null;
+    let activePage = "login";
+    let currentTheme = getInitialTheme();
+    let editingState = { section: null, index: null };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getInitialTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "light" || saved === "dark") return saved;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    function applyTheme(theme, notify = false) {
+      currentTheme = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", currentTheme);
+      localStorage.setItem(THEME_KEY, currentTheme);
+
+      const metaTheme = document.getElementById("metaThemeColor");
+      if (metaTheme) {
+        metaTheme.setAttribute("content", currentTheme === "dark" ? "#0B1120" : "#FFFFFF");
+      }
+
+      const btn = document.getElementById("btnThemeToggle");
+      if (btn) {
+        btn.textContent = currentTheme === "dark" ? "☀" : "☾";
+        btn.title = currentTheme === "dark" ? "Переключить на светлую тему" : "Переключить на тёмную тему";
+        btn.setAttribute("aria-label", btn.title);
+      }
+
+      if (currentUser && activePage === "glucose") {
+        drawGlucoseCanvas(getSortedGlucoseWithRefs());
+      }
+
+      if (notify) {
+        showToast(currentTheme === "dark" ? "Включена тёмная тема" : "Включена светлая тема");
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme === "dark" ? "light" : "dark", true);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function normalizeSnils(s) {
+      return (s || "").replace(/\D/g, "");
+    }
+
+    function formatSnils(digits) {
+      const d = (digits || "").slice(0, 11);
+      if (d.length <= 3) return d;
+      if (d.length <= 6) return `${d.slice(0, 3)}-${d.slice(3)}`;
+      if (d.length <= 9) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+      return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6, 9)} ${d.slice(9)}`;
+    }
+
+    function formatSnilsInput(input) {
+      input.value = formatSnils(normalizeSnils(input.value));
+    }
+
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function ensureUserDefaults(u) {
+      u.exams = u.exams || [];
+      u.food_diary = u.food_diary || [];
+      u.glucose_logs = u.glucose_logs || [];
+      u.reminders = u.reminders || [];
+      u.steps_logs = u.steps_logs || [];
+      u.sleep_logs = u.sleep_logs || [];
+      u.allergy = u.allergy || "Нет";
+      return u;
+    }
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveDb(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function persistCurrentUser() {
+      if (!currentUser) return;
+      ensureUserDefaults(currentUser);
+      const db = loadDb();
+      db[currentUser.snils_digits] = currentUser;
+      saveDb(db);
+    }
+
+    function formatDurationMinutes(totalMin) {
+      const m = Math.max(0, parseInt(totalMin, 10) || 0);
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      return `${h} ч ${String(rem).padStart(2, "0")} мин`;
+    }
+
+    function formatNowDt() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const HH = String(now.getHours()).padStart(2, "0");
+      const MM = String(now.getMinutes()).padStart(2, "0");
+      return `${dd}.${mm}.${yyyy} ${HH}:${MM}`;
+    }
+
+    function formatTodayDate() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function parseRuDateTime(raw) {
+      const m = /^(\d{2})\.(\d{2})\.(\d{4})\s+(\d{1,2}):(\d{2})$/.exec((raw || "").trim());
+      if (!m) return null;
+      const day = parseInt(m[1], 10);
+      const month = parseInt(m[2], 10);
+      const year = parseInt(m[3], 10);
+      const hour = parseInt(m[4], 10);
+      const min = parseInt(m[5], 10);
+      if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || min > 59) return null;
+      const dt = new Date(year, month - 1, day, hour, min, 0);
+      if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) return null;
+      return dt;
+    }
+
+    function formatRuDateTime(dt) {
+      const dd = String(dt.getDate()).padStart(2, "0");
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      const yyyy = dt.getFullYear();
+      const HH = String(dt.getHours()).padStart(2, "0");
+      const MM = String(dt.getMinutes()).padStart(2, "0");
+      return `${dd}.${mm}.${yyyy} ${HH}:${MM}`;
+    }
+
+    function startEdit(section, index) {
+      editingState = { section, index };
+      if (section === "food") renderFoodDiary();
+      else if (section === "glucose") renderGlucose(false);
+      else if (section === "medcard") renderMedcard();
+      else if (section === "steps") renderSteps(false);
+      else if (section === "sleep") renderSleep(false);
+      else if (section === "reminders") renderReminders();
+    }
+
+    function cancelEdit(section) {
+      editingState = { section: null, index: null };
+      if (section === "food") renderFoodDiary();
+      else if (section === "glucose") renderGlucose(false);
+      else if (section === "medcard") renderMedcard();
+      else if (section === "steps") renderSteps(false);
+      else if (section === "sleep") renderSleep(false);
+      else if (section === "reminders") renderReminders();
+    }
+
+    function togglePassword(id, visible) {
+      document.getElementById(id).type = visible ? "text" : "password";
+    }
+
+    function toggleRegPasswords(visible) {
+      document.getElementById("regPass").type = visible ? "text" : "password";
+      document.getElementById("regPassConfirm").type = visible ? "text" : "password";
+    }
+
+    function refreshTopbar() {
+      const backBtn = document.getElementById("btnBack");
+      const badge = document.getElementById("statusBadge");
+      if (currentUser) {
+        backBtn.classList.toggle("hidden", activePage === "home");
+        const shortName = currentUser.name || currentUser.fio || "";
+        badge.textContent = `● ${shortName} • Профиль`;
+        badge.classList.add("active");
+      } else {
+        backBtn.classList.add("hidden");
+        badge.textContent = "Гость";
+        badge.classList.remove("active");
+      }
+    }
+
+    function onBrandClick() {
+      switchPage(currentUser ? "home" : "login");
+    }
+
+    function onStatusBadgeClick() {
+      if (currentUser) switchPage("user_profile");
+    }
+
+    function switchPage(pageKey) {
+      const protectedPages = ["home", "food_diary", "glucose", "medcard", "steps", "sleep", "user_profile", "reminders"];
+      if (protectedPages.includes(pageKey) && !currentUser) {
+        pageKey = "login";
+      }
+      editingState = { section: null, index: null };
+      activePage = pageKey;
+      refreshTopbar();
+
+      document.querySelectorAll("main > section").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById(`page-${pageKey}`).classList.remove("hidden");
+
+      if (pageKey === "home") renderHome();
+      else if (pageKey === "food_diary") renderFoodDiary();
+      else if (pageKey === "glucose") renderGlucose(true);
+      else if (pageKey === "medcard") renderMedcard();
+      else if (pageKey === "steps") renderSteps(true);
+      else if (pageKey === "sleep") renderSleep(true);
+      else if (pageKey === "user_profile") renderUserProfile();
+      else if (pageKey === "reminders") renderReminders();
+    }
+
+    function validateText(val, title, allowChars = "- ") {
+      const trimmed = (val || "").trim();
+      if (!trimmed) {
+        showToast(`Поле «${title}» не заполнено.`);
+        return null;
+      }
+      const allowedSet = new Set(allowChars.split(""));
+      for (const ch of trimmed) {
+        if (!/[\p{L}]/u.test(ch) && !allowedSet.has(ch)) {
+          showToast(`Поле «${title}» заполнено неверно.`);
+          return null;
+        }
+      }
+      return trimmed;
+    }
+
+    async function handleRegister() {
+      const snilsDigits = normalizeSnils(document.getElementById("regSnils").value);
+      if (snilsDigits.length !== 11) {
+        return showToast("СНИЛС должен содержать ровно 11 цифр.");
+      }
+      const db = loadDb();
+      if (db[snilsDigits]) {
+        document.getElementById("loginSnils").value = formatSnils(snilsDigits);
+        showToast("Аккаунт с таким СНИЛС уже зарегистрирован! Выполните вход.");
+        return switchPage("login");
+      }
+
+      const name = validateText(document.getElementById("regName").value, "Имя", "- ");
+      if (!name) return;
+      const surname = validateText(document.getElementById("regSurname").value, "Фамилия", "- ");
+      if (!surname) return;
+
+      const phone = document.getElementById("regPhone").value.trim();
+      const phoneDigits = phone.replace(/\D/g, "");
+      if (!phone || phoneDigits.length < 7 || !/^[0-9+\-() ]+$/.test(phone)) {
+        return showToast("Поле «Номер телефона» заполнено неверно.");
+      }
+
+      const country = validateText(document.getElementById("regCountry").value, "Страна", "- ");
+      if (!country) return;
+      const city = validateText(document.getElementById("regCity").value, "Город проживания", "- ");
+      if (!city) return;
+      const address = validateText(document.getElementById("regAddress").value, "Прописка", "- ,.0123456789/№");
+      if (!address) return;
+      const diseases = validateText(document.getElementById("regDiseases").value, "Заболевания", "- ,.");
+      if (!diseases) return;
+
+      const pass = document.getElementById("regPass").value;
+      const passConfirm = document.getElementById("regPassConfirm").value;
+      if (pass.length < 4) return showToast("Пароль должен содержать минимум 4 символа.");
+      if (pass !== passConfirm) return showToast("Пароли не совпадают.");
+
+      const userRecord = ensureUserDefaults({
+        fio: `${name} ${surname}`.trim(),
+        name,
+        surname,
+        snils: formatSnils(snilsDigits),
+        snils_digits: snilsDigits,
+        phone,
+        country,
+        city,
+        registration: address,
+        allergy: "Нет",
+        diseases,
+        exams: [],
+        food_diary: [],
+        glucose_logs: [],
+        reminders: [],
+        steps_logs: [],
+        sleep_logs: [],
+        password_hash: await sha256(pass)
+      });
+
+      db[snilsDigits] = userRecord;
+      saveDb(db);
+      currentUser = userRecord;
+
+      ["regName","regSurname","regSnils","regPhone","regCountry","regCity","regAddress","regDiseases","regPass","regPassConfirm"]
+        .forEach(id => document.getElementById(id).value = "");
+
+      showToast(`Аккаунт для ${userRecord.fio} создан!`);
+      switchPage("home");
+    }
+
+    async function handleLogin() {
+      const fioInput = document.getElementById("loginFio").value.trim().split(/\s+/).join(" ");
+      const snilsDigits = normalizeSnils(document.getElementById("loginSnils").value);
+      const pass = document.getElementById("loginPass").value;
+
+      if (!fioInput) return showToast("Введите ФИО.");
+      if (snilsDigits.length !== 11) return showToast("СНИЛС должен содержать 11 цифр.");
+      if (!pass) return showToast("Введите пароль.");
+
+      const db = loadDb();
+      const user = db[snilsDigits];
+      if (!user) return showToast("Аккаунт с таким СНИЛС не найден.");
+
+      const storedFio = (user.fio || "").trim().split(/\s+/).join(" ").toLowerCase();
+      if (storedFio !== fioInput.toLowerCase()) {
+        return showToast("ФИО не совпадает с данными аккаунта.");
+      }
+
+      if (user.password_hash !== await sha256(pass)) {
+        return showToast("Неверный пароль.");
+      }
+
+      currentUser = ensureUserDefaults(user);
+      document.getElementById("loginPass").value = "";
+      switchPage("home");
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      switchPage("login");
+    }
+
+    function renderHome() {
+      const banner = document.getElementById("allergyBanner");
+      const allergy = (currentUser?.allergy || "").trim();
+      const noneVals = new Set(["", "нет", "не указано", "не указаны", "отсутствует", "нет аллергии", "-"]);
+      if (allergy && !noneVals.has(allergy.toLowerCase())) {
+        banner.textContent = `⚠  Аллергия: ${allergy}`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    /* ==================== ДНЕВНИК ПИТАНИЯ ==================== */
+    function renderFoodDiary() {
+      const entries = currentUser.food_diary || [];
+      const total = entries.reduce((s, e) => s + (parseInt(e.calories, 10) || 0), 0);
+      document.getElementById("foodTotalBadge").textContent = `${total} ккал`;
+
+      const box = document.getElementById("foodHistory");
+      if (!entries.length) {
+        box.innerHTML = `<div class="empty-state">Записей пока нет. Заполните форму выше и нажмите «Сохранить запись».</div>`;
+        return;
+      }
+
+      const mealOptions = ["Завтрак", "Обед", "Ужин", "Перекус"];
+      const reversed = entries.map((entry, idx) => ({ entry, idx })).reverse();
+
+      box.innerHTML = reversed.map(({ entry, idx }) => {
+        const isEditing = editingState.section === "food" && editingState.index === idx;
+        if (isEditing) {
+          const optsHtml = mealOptions.map(m =>
+            `<option value="${m}" ${entry.meal_type === m ? "selected" : ""}>${m}</option>`
+          ).join("");
+          return `
+            <div class="entry-card editing">
+              <div class="entry-meta">${escapeHtml(entry.time || "")}</div>
+              <div class="edit-form">
+                <div class="field"><label>Приём пищи *</label><select id="editFoodMeal_${idx}">${optsHtml}</select></div>
+                <div class="field"><label>Блюдо / продукты *</label><input type="text" id="editFoodDish_${idx}" value="${escapeHtml(entry.dish || "")}" /></div>
+                <div class="field"><label>Калории (ккал) *</label><input type="number" id="editFoodKcal_${idx}" value="${escapeHtml(entry.calories ?? "")}" /></div>
+                <div class="field"><label>Комментарий</label><input type="text" id="editFoodNote_${idx}" value="${escapeHtml(entry.note || "")}" /></div>
+                <div class="edit-btn-row">
+                  <button class="btn-primary" onclick="saveEditedFoodEntry(${idx})">Сохранить</button>
+                  <button class="btn-secondary" onclick="cancelEdit('food')">Отмена</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="entry-card">
+            <div class="entry-top">
+              <div>
+                <div class="entry-meta">${escapeHtml(entry.time || "")} • ${escapeHtml(entry.meal_type || "")}</div>
+                <div class="entry-main">${escapeHtml(entry.dish || "")} — ${parseInt(entry.calories, 10) || 0} ккал</div>
+                ${entry.note ? `<div class="entry-note">${escapeHtml(entry.note)}</div>` : ""}
+              </div>
+              <div class="entry-actions">
+                <button class="btn-edit-pencil" onclick="startEdit('food', ${idx})" title="Редактировать запись" aria-label="Редактировать запись">✎</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveFoodEntry() {
+      const mealType = document.getElementById("mealType").value;
+      const dish = document.getElementById("foodDish").value.trim();
+      const kcalRaw = document.getElementById("foodKcal").value.trim();
+      const note = document.getElementById("foodNote").value.trim();
+      if (!dish) return showToast("Укажите блюдо или продукты.");
+      if (!/^\d+$/.test(kcalRaw) || parseInt(kcalRaw, 10) <= 0) {
+        return showToast("Укажите калории положительным числом.");
+      }
+      currentUser.food_diary.push({
+        time: formatNowDt(),
+        meal_type: mealType,
+        dish,
+        calories: parseInt(kcalRaw, 10),
+        note
+      });
+      persistCurrentUser();
+      document.getElementById("foodDish").value = "";
+      document.getElementById("foodKcal").value = "";
+      document.getElementById("foodNote").value = "";
+      renderFoodDiary();
+      showToast("Запись добавлена в дневник питания.");
+    }
+
+    function saveEditedFoodEntry(idx) {
+      const entry = currentUser.food_diary[idx];
+      if (!entry) return;
+      const mealType = document.getElementById(`editFoodMeal_${idx}`).value;
+      const dish = document.getElementById(`editFoodDish_${idx}`).value.trim();
+      const kcalRaw = document.getElementById(`editFoodKcal_${idx}`).value.trim();
+      const note = document.getElementById(`editFoodNote_${idx}`).value.trim();
+
+      if (!dish) return showToast("Укажите блюдо или продукты.");
+      if (!/^\d+$/.test(kcalRaw) || parseInt(kcalRaw, 10) <= 0) {
+        return showToast("Укажите калории положительным числом.");
+      }
+
+      entry.meal_type = mealType;
+      entry.dish = dish;
+      entry.calories = parseInt(kcalRaw, 10);
+      entry.note = note;
+
+      editingState = { section: null, index: null };
+      persistCurrentUser();
+      renderFoodDiary();
+      showToast("Запись питания обновлена.");
+    }
+
+    /* ==================== ТРЕКЕР ГЛЮКОЗЫ ==================== */
+    function getSortedGlucoseWithRefs() {
+      return (currentUser.glucose_logs || [])
+        .map((entry, idx) => ({ entry, idx, dt: parseRuDateTime(entry.datetime) }))
+        .sort((a, b) => {
+          if (a.dt && b.dt) return a.dt - b.dt;
+          return a.dt ? -1 : 1;
+        });
+    }
+
+    function renderGlucose(setDefaultDt = false) {
+      const dtInput = document.getElementById("glucoseDt");
+      if (setDefaultDt || !dtInput.value.trim()) dtInput.value = formatNowDt();
+
+      const sorted = getSortedGlucoseWithRefs();
+      const avgEl = document.getElementById("glucoseAvg");
+      if (sorted.length < 2) {
+        avgEl.textContent = "--";
+      } else {
+        const avg = sorted.reduce((s, item) => s + parseFloat(item.entry.value || 0), 0) / sorted.length;
+        avgEl.textContent = `${avg.toFixed(2).padStart(5, "0")} ммоль/л`;
+      }
+
+      const ctxOptions = ["Натощак", "До еды", "После еды (2 ч)", "Перед сном", "Другое"];
+      const box = document.getElementById("glucoseHistory");
+
+      if (!sorted.length) {
+        box.innerHTML = `<div class="empty-state">Измерений пока нет. Заполните форму выше и нажмите «Сохранить замер».</div>`;
+      } else {
+        box.innerHTML = [...sorted].reverse().map(({ entry, idx }) => {
+          const valStr = `${Number(entry.value || 0).toFixed(2).padStart(5, "0")} ммоль/л`;
+          const isEditing = editingState.section === "glucose" && editingState.index === idx;
+
+          if (isEditing) {
+            const optsHtml = ctxOptions.map(c =>
+              `<option value="${escapeHtml(c)}" ${entry.context === c ? "selected" : ""}>${escapeHtml(c)}</option>`
+            ).join("");
+            return `
+              <div class="entry-card editing">
+                <div class="entry-meta">Редактирование замера</div>
+                <div class="edit-form">
+                  <div class="field"><label>Уровень глюкозы (ммоль/л) *</label><input type="text" id="editGlucoseVal_${idx}" value="${escapeHtml(Number(entry.value || 0).toFixed(2))}" /></div>
+                  <div class="field"><label>Дата и время замера *</label><input type="text" id="editGlucoseDt_${idx}" value="${escapeHtml(entry.datetime || "")}" /></div>
+                  <div class="field"><label>Время замера относительно еды</label><select id="editGlucoseCtx_${idx}">${optsHtml}</select></div>
+                  <div class="field"><label>Комментарий</label><input type="text" id="editGlucoseNote_${idx}" value="${escapeHtml(entry.note || "")}" /></div>
+                  <div class="edit-btn-row">
+                    <button class="btn-primary" onclick="saveEditedGlucoseEntry(${idx})">Сохранить</button>
+                    <button class="btn-secondary" onclick="cancelEdit('glucose')">Отмена</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="entry-card">
+              <div class="entry-top">
+                <div>
+                  <div class="entry-meta">${escapeHtml(entry.datetime || "")}${entry.context ? ` • ${escapeHtml(entry.context)}` : ""}</div>
+                  <div class="entry-main">${valStr}</div>
+                  ${entry.note ? `<div class="entry-note">${escapeHtml(entry.note)}</div>` : ""}
+                </div>
+                <div class="entry-actions">
+                  <button class="btn-edit-pencil" onclick="startEdit('glucose', ${idx})" title="Редактировать замер" aria-label="Редактировать замер">✎</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      drawGlucoseCanvas(sorted);
+    }
+
+    function drawGlucoseCanvas(sortedItems) {
+      const canvas = document.getElementById("glucoseCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const isDark = currentTheme === "dark";
+      const mutedColor = isDark ? "#94A3B8" : "#6B7280";
+      const gridColor = isDark ? "#263349" : "#E5E7EB";
+      const lineColor = isDark ? "#10B981" : "#0F9D76";
+      const pointFill = isDark ? "#0F172A" : "#FFFFFF";
+      const textColor = isDark ? "#F1F5F9" : "#111827";
+
+      const entries = (sortedItems || []).map(item => item.entry || item);
+      if (!entries.length) {
+        ctx.fillStyle = mutedColor;
+        ctx.font = "12px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Недостаточно данных для графика", w / 2, h / 2);
+        return;
+      }
+
+      const padL = 44, padR = 16, padT = 20, padB = 28;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const vals = entries.map(e => Number(e.value || 0));
+      let minV = Math.min(...vals);
+      let maxV = Math.max(...vals);
+      if (Math.abs(maxV - minV) < 0.01) {
+        minV = Math.max(0, minV - 1);
+        maxV = maxV + 1;
+      } else {
+        const margin = (maxV - minV) * 0.15;
+        minV = Math.max(0, minV - margin);
+        maxV = maxV + margin;
+      }
+
+      ctx.font = "10px 'Segoe UI', sans-serif";
+      for (let i = 0; i < 4; i++) {
+        const frac = i / 3;
+        const y = padT + plotH * (1 - frac);
+        const v = minV + (maxV - minV) * frac;
+        ctx.strokeStyle = gridColor;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = mutedColor;
+        ctx.textAlign = "right";
+        ctx.fillText(v.toFixed(2).padStart(5, "0"), padL - 6, y + 3);
+      }
+
+      const n = entries.length;
+      const pts = entries.map((e, idx) => {
+        const x = n === 1 ? padL + plotW / 2 : padL + (idx / (n - 1)) * plotW;
+        const normY = (Number(e.value || 0) - minV) / (maxV - minV);
+        const y = padT + plotH * (1 - normY);
+        return { x, y, e };
+      });
+
+      if (pts.length >= 2) {
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+      }
+
+      pts.forEach((p, idx) => {
+        const valStr = Number(p.e.value || 0).toFixed(2).padStart(5, "0");
+        const dtStr = String(p.e.datetime || "");
+        const shortDt = dtStr.length >= 16 ? dtStr.slice(5, 11) : dtStr;
+
+        ctx.fillStyle = pointFill;
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.font = "bold 10px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(valStr, p.x, p.y - 8);
+
+        if (n <= 5 || idx === 0 || idx === n - 1 || idx % Math.max(1, Math.floor(n / 3)) === 0) {
+          ctx.fillStyle = mutedColor;
+          ctx.font = "10px 'Segoe UI', sans-serif";
+          ctx.fillText(shortDt, p.x, h - padB + 14);
+        }
+      });
+    }
+
+    function saveGlucoseEntry() {
+      const rawVal = document.getElementById("glucoseVal").value.trim().replace(",", ".");
+      const rawDt = document.getElementById("glucoseDt").value.trim();
+      const ctx = document.getElementById("glucoseCtx").value;
+      const note = document.getElementById("glucoseNote").value.trim();
+
+      const val = Number(rawVal);
+      if (!rawVal || Number.isNaN(val) || val <= 0 || val > 50) {
+        return showToast("Укажите уровень глюкозы числом от 0 до 50 ммоль/л.");
+      }
+      const parsedDt = parseRuDateTime(rawDt);
+      if (!parsedDt) {
+        return showToast("Введите дату и время в формате ДД.ММ.ГГГГ ЧЧ:ММ.");
+      }
+
+      currentUser.glucose_logs.push({
+        value: Number(val.toFixed(2)),
+        datetime: formatRuDateTime(parsedDt),
+        context: ctx,
+        note
+      });
+      persistCurrentUser();
+      document.getElementById("glucoseVal").value = "";
+      document.getElementById("glucoseNote").value = "";
+      renderGlucose(true);
+      showToast(`Замер ${val.toFixed(2).padStart(5, "0")} ммоль/л сохранён.`);
+    }
+
+    function saveEditedGlucoseEntry(idx) {
+      const entry = currentUser.glucose_logs[idx];
+      if (!entry) return;
+      const rawVal = document.getElementById(`editGlucoseVal_${idx}`).value.trim().replace(",", ".");
+      const rawDt = document.getElementById(`editGlucoseDt_${idx}`).value.trim();
+      const ctx = document.getElementById(`editGlucoseCtx_${idx}`).value;
+      const note = document.getElementById(`editGlucoseNote_${idx}`).value.trim();
+
+      const val = Number(rawVal);
+      if (!rawVal || Number.isNaN(val) || val <= 0 || val > 50) {
+        return showToast("Укажите уровень глюкозы числом от 0 до 50 ммоль/л.");
+      }
+      const parsedDt = parseRuDateTime(rawDt);
+      if (!parsedDt) {
+        return showToast("Введите дату и время в формате ДД.ММ.ГГГГ ЧЧ:ММ.");
+      }
+
+      entry.value = Number(val.toFixed(2));
+      entry.datetime = formatRuDateTime(parsedDt);
+      entry.context = ctx;
+      entry.note = note;
+
+      editingState = { section: null, index: null };
+      persistCurrentUser();
+      renderGlucose(false);
+      showToast("Замер глюкозы обновлён.");
+    }
+
+    /* ==================== ЭЛЕКТРОННАЯ МЕДКАРТА ==================== */
+    function renderMedcard() {
+      document.getElementById("medDiseases").value = currentUser.diseases || "";
+      document.getElementById("medcardSummaryBox").textContent =
+        `Пациент: ${currentUser.fio || ""}\n` +
+        `СНИЛС: ${currentUser.snils || ""}\n` +
+        `Болезни: ${currentUser.diseases || "Не указаны"}`;
+
+      const exams = currentUser.exams || [];
+      const box = document.getElementById("medcardHistory");
+      if (!exams.length) {
+        box.innerHTML = `<div class="empty-state">Обследований пока нет. Заполните форму выше и нажмите «Сохранить запись».</div>`;
+        return;
+      }
+
+      const reversed = exams.map((entry, idx) => ({ entry, idx })).reverse();
+      box.innerHTML = reversed.map(({ entry, idx }) => {
+        const isEditing = editingState.section === "medcard" && editingState.index === idx;
+        if (isEditing) {
+          return `
+            <div class="entry-card editing">
+              <div class="entry-meta">Дата: ${escapeHtml(entry.date || "")}</div>
+              <div class="edit-form">
+                <div class="field"><label>Дата *</label><input type="text" id="editExamDate_${idx}" value="${escapeHtml(entry.date || "")}" /></div>
+                <div class="field"><label>Обследование / анализ *</label><input type="text" id="editExamTitle_${idx}" value="${escapeHtml(entry.title || "")}" /></div>
+                <div class="field"><label>Результат обследования *</label><input type="text" id="editExamResult_${idx}" value="${escapeHtml(entry.result || "")}" /></div>
+                <div class="field"><label>Комментарий врача</label><input type="text" id="editExamNote_${idx}" value="${escapeHtml(entry.note || "")}" /></div>
+                <div class="edit-btn-row">
+                  <button class="btn-primary" onclick="saveEditedMedcardEntry(${idx})">Сохранить</button>
+                  <button class="btn-secondary" onclick="cancelEdit('medcard')">Отмена</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="entry-card">
+            <div class="entry-top">
+              <div>
+                <div class="entry-meta">${escapeHtml(entry.date || "")}</div>
+                <div class="entry-main">${escapeHtml(entry.title || "")}: ${escapeHtml(entry.result || "")}</div>
+                ${entry.note ? `<div class="entry-note">${escapeHtml(entry.note)}</div>` : ""}
+              </div>
+              <div class="entry-actions">
+                <button class="btn-edit-pencil" onclick="startEdit('medcard', ${idx})" title="Редактировать обследование" aria-label="Редактировать обследование">✎</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveMedcardEntry() {
+      const diseases = document.getElementById("medDiseases").value.trim();
+      const title = document.getElementById("medExamTitle").value.trim();
+      const result = document.getElementById("medExamResult").value.trim();
+      const note = document.getElementById("medExamNote").value.trim();
+
+      if (!diseases) return showToast("Укажите заболевания пациента.");
+
+      if (!title && !result) {
+        currentUser.diseases = diseases;
+        persistCurrentUser();
+        renderMedcard();
+        return showToast("Данные о болезнях обновлены.");
+      }
+      if (!title) return showToast("Укажите название обследования.");
+      if (!result) return showToast("Укажите результат обследования.");
+
+      currentUser.diseases = diseases;
+      currentUser.exams.push({
+        date: formatTodayDate(),
+        title,
+        result,
+        note
+      });
+      persistCurrentUser();
+      document.getElementById("medExamTitle").value = "";
+      document.getElementById("medExamResult").value = "";
+      document.getElementById("medExamNote").value = "";
+      renderMedcard();
+      showToast("Запись об обследовании добавлена.");
+    }
+
+    function saveEditedMedcardEntry(idx) {
+      const entry = currentUser.exams[idx];
+      if (!entry) return;
+      const date = document.getElementById(`editExamDate_${idx}`).value.trim();
+      const title = document.getElementById(`editExamTitle_${idx}`).value.trim();
+      const result = document.getElementById(`editExamResult_${idx}`).value.trim();
+      const note = document.getElementById(`editExamNote_${idx}`).value.trim();
+
+      if (!date) return showToast("Укажите дату обследования.");
+      if (!title) return showToast("Укажите название обследования.");
+      if (!result) return showToast("Укажите результат обследования.");
+
+      entry.date = date;
+      entry.title = title;
+      entry.result = result;
+      entry.note = note;
+
+      editingState = { section: null, index: null };
+      persistCurrentUser();
+      renderMedcard();
+      showToast("Запись обследования обновлена.");
+    }
+
+    /* ==================== СЧЁТЧИК ШАГОВ ==================== */
+    function renderSteps(setDefaultDt = false) {
+      const dtInput = document.getElementById("stepsDt");
+      if (setDefaultDt || !dtInput.value.trim()) dtInput.value = formatNowDt();
+
+      const entries = currentUser.steps_logs || [];
+      const total = entries.reduce((s, e) => s + (parseInt(e.steps, 10) || 0), 0);
+      document.getElementById("stepsTotalBadge").textContent = `${total} шагов`;
+
+      const box = document.getElementById("stepsHistory");
+      if (!entries.length) {
+        box.innerHTML = `<div class="empty-state">Записей о шагах пока нет. Введите количество шагов выше и нажмите «Сохранить шаги».</div>`;
+        return;
+      }
+
+      const reversed = entries.map((entry, idx) => ({ entry, idx })).reverse();
+      box.innerHTML = reversed.map(({ entry, idx }) => {
+        const isEditing = editingState.section === "steps" && editingState.index === idx;
+        if (isEditing) {
+          return `
+            <div class="entry-card editing">
+              <div class="entry-meta">Редактирование записи шагов</div>
+              <div class="edit-form">
+                <div class="field"><label>Количество шагов *</label><input type="number" id="editStepsCount_${idx}" value="${escapeHtml(entry.steps ?? "")}" /></div>
+                <div class="field"><label>Дата и время *</label><input type="text" id="editStepsDt_${idx}" value="${escapeHtml(entry.datetime || "")}" /></div>
+                <div class="field"><label>Комментарий</label><input type="text" id="editStepsNote_${idx}" value="${escapeHtml(entry.note || "")}" /></div>
+                <div class="edit-btn-row">
+                  <button class="btn-primary" onclick="saveEditedStepsEntry(${idx})">Сохранить</button>
+                  <button class="btn-secondary" onclick="cancelEdit('steps')">Отмена</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="entry-card">
+            <div class="entry-top">
+              <div>
+                <div class="entry-meta">${escapeHtml(entry.datetime || "")}</div>
+                <div class="entry-main">${parseInt(entry.steps, 10) || 0} шагов</div>
+                ${entry.note ? `<div class="entry-note">${escapeHtml(entry.note)}</div>` : ""}
+              </div>
+              <div class="entry-actions">
+                <button class="btn-edit-pencil" onclick="startEdit('steps', ${idx})" title="Редактировать шаги" aria-label="Редактировать шаги">✎</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveStepsEntry() {
+      const countRaw = document.getElementById("stepsCount").value.trim().replace(/\s+/g, "");
+      const dtRaw = document.getElementById("stepsDt").value.trim();
+      const note = document.getElementById("stepsNote").value.trim();
+
+      if (!/^\d+$/.test(countRaw) || parseInt(countRaw, 10) <= 0) {
+        return showToast("Введите количество шагов положительным целым числом.");
+      }
+      const parsedDt = parseRuDateTime(dtRaw);
+      if (!parsedDt) {
+        return showToast("Введите дату и время в формате ДД.ММ.ГГГГ ЧЧ:ММ.");
+      }
+
+      currentUser.steps_logs.push({
+        steps: parseInt(countRaw, 10),
+        datetime: formatRuDateTime(parsedDt),
+        note
+      });
+      persistCurrentUser();
+      document.getElementById("stepsCount").value = "";
+      document.getElementById("stepsNote").value = "";
+      renderSteps(true);
+      showToast(`Запись (${parseInt(countRaw, 10)} шагов) сохранена.`);
+    }
+
+    function saveEditedStepsEntry(idx) {
+      const entry = currentUser.steps_logs[idx];
+      if (!entry) return;
+      const countRaw = document.getElementById(`editStepsCount_${idx}`).value.trim().replace(/\s+/g, "");
+      const dtRaw = document.getElementById(`editStepsDt_${idx}`).value.trim();
+      const note = document.getElementById(`editStepsNote_${idx}`).value.trim();
+
+      if (!/^\d+$/.test(countRaw) || parseInt(countRaw, 10) <= 0) {
+        return showToast("Введите количество шагов положительным целым числом.");
+      }
+      const parsedDt = parseRuDateTime(dtRaw);
+      if (!parsedDt) {
+        return showToast("Введите дату и время в формате ДД.ММ.ГГГГ ЧЧ:ММ.");
+      }
+
+      entry.steps = parseInt(countRaw, 10);
+      entry.datetime = formatRuDateTime(parsedDt);
+      entry.note = note;
+
+      editingState = { section: null, index: null };
+      persistCurrentUser();
+      renderSteps(false);
+      showToast("Запись шагов обновлена.");
+    }
+
+    /* ==================== ВРЕМЯ СНА ==================== */
+    function renderSleep(setDefaultDt = false) {
+      const startInput = document.getElementById("sleepStart");
+      const endInput = document.getElementById("sleepEnd");
+      if (setDefaultDt) {
+        const now = new Date();
+        if (!startInput.value.trim()) {
+          const prev = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+          prev.setHours(23, 0, 0, 0);
+          startInput.value = formatRuDateTime(prev);
+        }
+        if (!endInput.value.trim()) {
+          endInput.value = formatRuDateTime(now);
+        }
+      }
+
+      const entries = currentUser.sleep_logs || [];
+      const avgBadge = document.getElementById("sleepAvgBadge");
+      if (!entries.length) {
+        avgBadge.textContent = "--";
+        document.getElementById("sleepHistory").innerHTML =
+          `<div class="empty-state">Записей о сне пока нет. Укажите время когда уснул и когда встал выше.</div>`;
+        return;
+      }
+
+      const avgMin = Math.round(entries.reduce((s, e) => s + (parseInt(e.duration_min, 10) || 0), 0) / entries.length);
+      avgBadge.textContent = `Ср. ${formatDurationMinutes(avgMin)}`;
+
+      const reversed = entries.map((entry, idx) => ({ entry, idx })).reverse();
+      document.getElementById("sleepHistory").innerHTML = reversed.map(({ entry, idx }) => {
+        const isEditing = editingState.section === "sleep" && editingState.index === idx;
+        if (isEditing) {
+          return `
+            <div class="entry-card editing">
+              <div class="entry-meta">Редактирование записи сна</div>
+              <div class="edit-form">
+                <div class="field"><label>Когда уснул (ДД.ММ.ГГГГ ЧЧ:ММ) *</label><input type="text" id="editSleepStart_${idx}" value="${escapeHtml(entry.sleep_dt || "")}" /></div>
+                <div class="field"><label>Когда встал (ДД.ММ.ГГГГ ЧЧ:ММ) *</label><input type="text" id="editSleepEnd_${idx}" value="${escapeHtml(entry.wake_dt || "")}" /></div>
+                <div class="field"><label>Комментарий</label><input type="text" id="editSleepNote_${idx}" value="${escapeHtml(entry.note || "")}" /></div>
+                <div class="edit-btn-row">
+                  <button class="btn-primary" onclick="saveEditedSleepEntry(${idx})">Сохранить</button>
+                  <button class="btn-secondary" onclick="cancelEdit('sleep')">Отмена</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="entry-card">
+            <div class="entry-top">
+              <div>
+                <div class="entry-meta">${escapeHtml(entry.sleep_dt || "")} → ${escapeHtml(entry.wake_dt || "")}</div>
+                <div class="entry-main">${formatDurationMinutes(entry.duration_min || 0)}</div>
+                ${entry.note ? `<div class="entry-note">${escapeHtml(entry.note)}</div>` : ""}
+              </div>
+              <div class="entry-actions">
+                <button class="btn-edit-pencil" onclick="startEdit('sleep', ${idx})" title="Редактировать запись сна" aria-label="Редактировать запись сна">✎</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveSleepEntry() {
+      const startDt = parseRuDateTime(document.getElementById("sleepStart").value);
+      if (!startDt) return showToast("Укажите время когда уснул в формате ДД.ММ.ГГГГ ЧЧ:ММ.");
+      const endDt = parseRuDateTime(document.getElementById("sleepEnd").value);
+      if (!endDt) return showToast("Укажите время когда встал в формате ДД.ММ.ГГГГ ЧЧ:ММ.");
+      if (endDt <= startDt) return showToast("Время пробуждения должно быть позже времени засыпания.");
+
+      const durationMin = Math.floor((endDt - startDt) / 60000);
+      const note = document.getElementById("sleepNote").value.trim();
+
+      currentUser.sleep_logs.push({
+        sleep_dt: formatRuDateTime(startDt),
+        wake_dt: formatRuDateTime(endDt),
+        duration_min: durationMin,
+        note
+      });
+      persistCurrentUser();
+      document.getElementById("sleepNote").value = "";
+      renderSleep(false);
+      showToast(`Запись о сне (${formatDurationMinutes(durationMin)}) сохранена.`);
+    }
+
+    function saveEditedSleepEntry(idx) {
+      const entry = currentUser.sleep_logs[idx];
+      if (!entry) return;
+      const startDt = parseRuDateTime(document.getElementById(`editSleepStart_${idx}`).value);
+      if (!startDt) return showToast("Укажите время когда уснул в формате ДД.ММ.ГГГГ ЧЧ:ММ.");
+      const endDt = parseRuDateTime(document.getElementById(`editSleepEnd_${idx}`).value);
+      if (!endDt) return showToast("Укажите время когда встал в формате ДД.ММ.ГГГГ ЧЧ:ММ.");
+      if (endDt <= startDt) return showToast("Время пробуждения должно быть позже времени засыпания.");
+
+      entry.sleep_dt = formatRuDateTime(startDt);
+      entry.wake_dt = formatRuDateTime(endDt);
+      entry.duration_min = Math.floor((endDt - startDt) / 60000);
+      entry.note = document.getElementById(`editSleepNote_${idx}`).value.trim();
+
+      editingState = { section: null, index: null };
+      persistCurrentUser();
+      renderSleep(false);
+      showToast("Запись о сне обновлена.");
+    }
+
+    /* ==================== ЛИЧНЫЙ ПРОФИЛЬ ==================== */
+    function renderUserProfile() {
+      const u = ensureUserDefaults(currentUser);
+      document.getElementById("profName").value = u.name || "";
+      document.getElementById("profSurname").value = u.surname || "";
+      document.getElementById("profPhone").value = u.phone || "";
+      document.getElementById("profCountry").value = u.country || "";
+      document.getElementById("profCity").value = u.city || "";
+      document.getElementById("profAddress").value = u.registration || "";
+      document.getElementById("profAllergy").value = u.allergy || "Нет";
+
+      const rems = u.reminders || [];
+      document.getElementById("notifMeta").textContent = `${rems.length} нап. ›`;
+
+      const remLines = rems.length
+        ? rems.map(r => `  • [${r.time || ""}] ${r.title || ""} (${r.repeat || "Ежедневно"})${r.note ? ` [${r.note}]` : ""}`).join("\n")
+        : "  Нет напоминаний";
+
+      document.getElementById("userProfileCardBox").textContent =
+        `ФИО: ${u.fio || ""}\n` +
+        `СНИЛС: ${u.snils || ""}\n` +
+        `Телефон: ${u.phone || ""}\n` +
+        `Страна: ${u.country || ""}\n` +
+        `Город: ${u.city || ""}\n` +
+        `Прописка: ${u.registration || ""}\n` +
+        `Аллергия: ${u.allergy || "Нет"}\n` +
+        `Уведомления:\n${remLines}`;
+    }
+
+    function saveUserProfile() {
+      const phone = document.getElementById("profPhone").value.trim();
+      const phoneDigits = phone.replace(/\D/g, "");
+      if (!phone || phoneDigits.length < 7 || !/^[0-9+\-() ]+$/.test(phone)) {
+        return showToast("Поле «Телефон» заполнено неверно.");
+      }
+      const country = validateText(document.getElementById("profCountry").value, "Страна", "- ");
+      if (!country) return;
+      const city = validateText(document.getElementById("profCity").value, "Город проживания", "- ");
+      if (!city) return;
+      const address = validateText(document.getElementById("profAddress").value, "Прописка", "- ,.0123456789/№");
+      if (!address) return;
+
+      const allergyRaw = document.getElementById("profAllergy").value.trim();
+      const allergy = allergyRaw || "Нет";
+      for (const ch of allergy) {
+        if (!/[\p{L}]/u.test(ch) && !"- ,.0123456789()".includes(ch)) {
+          return showToast("Поле «Аллергия» заполнено неверно.");
+        }
+      }
+
+      currentUser.phone = phone;
+      currentUser.country = country;
+      currentUser.city = city;
+      currentUser.registration = address;
+      currentUser.allergy = allergy;
+
+      persistCurrentUser();
+      refreshTopbar();
+      renderUserProfile();
+      showToast("Личные данные профиля обновлены.");
+    }
+
+    /* ==================== УМНЫЕ УВЕДОМЛЕНИЯ ==================== */
+    function renderReminders() {
+      const rems = currentUser.reminders || [];
+      const box = document.getElementById("remindersHistory");
+      if (!rems.length) {
+        box.innerHTML = `<div class="empty-state">Напоминаний пока нет. Заполните форму выше и нажмите «Добавить напоминание».</div>`;
+        return;
+      }
+
+      const repeatOptions = ["Ежедневно", "По будням", "По выходным", "Один раз"];
+      box.innerHTML = rems.map((r, idx) => {
+        const isEditing = editingState.section === "reminders" && editingState.index === idx;
+        if (isEditing) {
+          const optsHtml = repeatOptions.map(rep =>
+            `<option value="${rep}" ${(r.repeat || "Ежедневно") === rep ? "selected" : ""}>${rep}</option>`
+          ).join("");
+          return `
+            <div class="entry-card editing">
+              <div class="entry-meta">Редактирование напоминания</div>
+              <div class="edit-form">
+                <div class="field"><label>Напоминание *</label><input type="text" id="editRemTitle_${idx}" value="${escapeHtml(r.title || "")}" /></div>
+                <div class="field"><label>Время (ЧЧ:ММ) *</label><input type="text" id="editRemTime_${idx}" value="${escapeHtml(r.time || "")}" /></div>
+                <div class="field"><label>Когда повторять напоминание *</label><select id="editRemRepeat_${idx}">${optsHtml}</select></div>
+                <div class="field"><label>Комментарий</label><input type="text" id="editRemNote_${idx}" value="${escapeHtml(r.note || "")}" /></div>
+                <div class="edit-btn-row">
+                  <button class="btn-primary" onclick="saveEditedReminder(${idx})">Сохранить</button>
+                  <button class="btn-secondary" onclick="cancelEdit('reminders')">Отмена</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="entry-card">
+            <div class="entry-top">
+              <div>
+                <div class="entry-meta">${escapeHtml(r.time || "")} • ${escapeHtml(r.repeat || "Ежедневно")}</div>
+                <div class="entry-main">${escapeHtml(r.title || "")}</div>
+                ${r.note ? `<div class="entry-note">${escapeHtml(r.note)}</div>` : ""}
+              </div>
+              <div class="entry-actions">
+                <button class="btn-edit-pencil" onclick="startEdit('reminders', ${idx})" title="Редактировать напоминание" aria-label="Редактировать напоминание">✎</button>
+                <button class="btn-delete-mini" onclick="deleteReminder(${idx})" title="Удалить напоминание" aria-label="Удалить напоминание">✕</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addReminderEntry() {
+      const title = document.getElementById("remTitle").value.trim();
+      const timeRaw = document.getElementById("remTime").value.trim().replace(".", ":");
+      const repeat = document.getElementById("remRepeat").value;
+      const note = document.getElementById("remNote").value.trim();
+
+      if (!title) return showToast("Введите текст напоминания.");
+      const tm = /^(\d{1,2}):(\d{2})$/.exec(timeRaw);
+      if (!tm) return showToast("Введите время в формате ЧЧ:ММ (например: 08:30 или 20:00).");
+      const hh = parseInt(tm[1], 10);
+      const mm = parseInt(tm[2], 10);
+      if (hh > 23 || mm > 59) return showToast("Некорректное время.");
+
+      const formattedTime = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+      currentUser.reminders.push({ time: formattedTime, title, repeat, note });
+      currentUser.reminders.sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+      persistCurrentUser();
+
+      document.getElementById("remTitle").value = "";
+      document.getElementById("remTime").value = "";
+      document.getElementById("remNote").value = "";
+      renderReminders();
+      showToast("Напоминание добавлено.");
+    }
+
+    function saveEditedReminder(idx) {
+      const r = currentUser.reminders[idx];
+      if (!r) return;
+      const title = document.getElementById(`editRemTitle_${idx}`).value.trim();
+      const timeRaw = document.getElementById(`editRemTime_${idx}`).value.trim().replace(".", ":");
+      const repeat = document.getElementById(`editRemRepeat_${idx}`).value;
+      const note = document.getElementById(`editRemNote_${idx}`).value.trim();
+
+      if (!title) return showToast("Введите текст напоминания.");
+      const tm = /^(\d{1,2}):(\d{2})$/.exec(timeRaw);
+      if (!tm) return showToast("Введите время в формате ЧЧ:ММ (например: 08:30 или 20:00).");
+      const hh = parseInt(tm[1], 10);
+      const mm = parseInt(tm[2], 10);
+      if (hh > 23 || mm > 59) return showToast("Некорректное время.");
+
+      r.title = title;
+      r.time = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+      r.repeat = repeat;
+      r.note = note;
+
+      currentUser.reminders.sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+      editingState = { section: null, index: null };
+      persistCurrentUser();
+      renderReminders();
+      showToast("Напоминание обновлено.");
+    }
+
+    function deleteReminder(idx) {
+      if (!Array.isArray(currentUser.reminders) || !currentUser.reminders[idx]) return;
+      currentUser.reminders.splice(idx, 1);
+      if (editingState.section === "reminders") {
+        editingState = { section: null, index: null };
+      }
+      persistCurrentUser();
+      renderReminders();
+      showToast("Напоминание удалено.");
+    }
+
+    function clearReminders() {
+      if (!currentUser.reminders?.length) return;
+      if (!confirm("Удалить все напоминания?")) return;
+      currentUser.reminders = [];
+      editingState = { section: null, index: null };
+      persistCurrentUser();
+      renderReminders();
+      showToast("Напоминания очищены.");
+    }
+
+    /* ==================== ЭКСПОРТ И РЕЗЕРВНЫЕ КОПИИ ==================== */
+    function buildProfileTxt(u) {
+      ensureUserDefaults(u);
+      const examsBlock = u.exams.length
+        ? u.exams.map(it => `  - [${it.date || ""}] ${it.title || ""}: ${it.result || ""}${it.note ? ` [${it.note}]` : ""}`).join("\n")
+        : "  Нет записей об обследованиях.";
+      const foodBlock = u.food_diary.length
+        ? u.food_diary.map(e => `  - [${e.time || ""}] ${e.meal_type || ""} — ${e.dish || ""} (${e.calories || 0} ккал)${e.note ? ` [${e.note}]` : ""}`).join("\n")
+        : "  Записей в дневнике питания пока нет.";
+      const glucoseBlock = u.glucose_logs.length
+        ? u.glucose_logs.map(g => `  - [${g.datetime || ""}] ${Number(g.value || 0).toFixed(2)} ммоль/л${g.context ? ` (${g.context})` : ""}${g.note ? ` [${g.note}]` : ""}`).join("\n")
+        : "  Записей об уровне глюкозы пока нет.";
+      const stepsBlock = u.steps_logs.length
+        ? u.steps_logs.map(s => `  - [${s.datetime || ""}] ${parseInt(s.steps, 10) || 0} шагов${s.note ? ` [${s.note}]` : ""}`).join("\n")
+        : "  Записей о шагах пока нет.";
+      const sleepBlock = u.sleep_logs.length
+        ? u.sleep_logs.map(sl => `  - Уснул: ${sl.sleep_dt || ""} -> Встал: ${sl.wake_dt || ""} (${formatDurationMinutes(sl.duration_min || 0)})${sl.note ? ` [${sl.note}]` : ""}`).join("\n")
+        : "  Записей о сне пока нет.";
+      const remBlock = u.reminders.length
+        ? u.reminders.map(r => `  - [${r.time || ""}] ${r.title || ""} (Повтор: ${r.repeat || "Ежедневно"})${r.note ? ` [${r.note}]` : ""}`).join("\n")
+        : "  Напоминаний пока нет.";
+
+      return (
+        "ЭЛЕКТРОННАЯ МЕДКАРТА\n" +
+        "========================================\n" +
+        `ФИО:         ${u.fio || ""}\n` +
+        `Имя:         ${u.name || ""}\n` +
+        `Фамилия:     ${u.surname || ""}\n` +
+        `СНИЛС:       ${u.snils || ""}\n` +
+        `Телефон:     ${u.phone || ""}\n` +
+        `Страна:      ${u.country || ""}\n` +
+        `Город:       ${u.city || ""}\n` +
+        `Прописка:    ${u.registration || ""}\n` +
+        `Аллергия:    ${u.allergy || "Нет"}\n` +
+        `Заболевания: ${u.diseases || ""}\n` +
+        "----------------------------------------\n" +
+        `РЕЗУЛЬТАТЫ ОБСЛЕДОВАНИЙ:\n${examsBlock}\n` +
+        "----------------------------------------\n" +
+        `ДНЕВНИК ПИТАНИЯ:\n${foodBlock}\n` +
+        "----------------------------------------\n" +
+        `ТРЕКЕР ГЛЮКОЗЫ:\n${glucoseBlock}\n` +
+        "----------------------------------------\n" +
+        `СЧЁТЧИК ШАГОВ:\n${stepsBlock}\n` +
+        "----------------------------------------\n" +
+        `ВРЕМЯ СНА:\n${sleepBlock}\n` +
+        "----------------------------------------\n" +
+        `УМНЫЕ УВЕДОМЛЕНИЯ:\n${remBlock}\n` +
+        "========================================\n"
+      );
+    }
+
+    function triggerDownload(filename, content, mime = "text/plain;charset=utf-8") {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadProfileTxt() {
+      if (!currentUser) return;
+      const safeName = `${currentUser.surname || ""}_${currentUser.name || ""}_${currentUser.snils_digits || ""}`
+        .replace(/[\\/:*?"<>|]/g, "").trim() || "profile";
+      triggerDownload(`${safeName}.txt`, buildProfileTxt(currentUser));
+      showToast("Выписка (.txt) скачана.");
+    }
+
+    function exportJsonBackup() {
+      if (!currentUser) return;
+      triggerDownload(`spphc_${currentUser.snils_digits}_${formatTodayDate()}.json`, JSON.stringify(currentUser, null, 2), "application/json");
+      showToast("Резервная копия (.json) скачана.");
+    }
+
+    function importJsonBackup(ev) {
+      const file = ev.target.files[0];
+      if (!file || !currentUser) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          currentUser = ensureUserDefaults({
+            ...currentUser,
+            ...data,
+            snils: currentUser.snils,
+            snils_digits: currentUser.snils_digits,
+            password_hash: currentUser.password_hash
+          });
+          persistCurrentUser();
+          renderUserProfile();
+          showToast("Данные профиля восстановлены из .json.");
+        } catch {
+          showToast("Ошибка чтения .json файла.");
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = "";
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    applyTheme(currentTheme, false);
+    switchPage("login");
+  </script>
+</body>
+</html>
